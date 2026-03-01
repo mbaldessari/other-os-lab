@@ -57,13 +57,15 @@
         port: 22
         state: started
         delay: 10
-        timeout: 1800
+        timeout: 10
+        retries: 180
       delegate_to: localhost
       loop: "{{ test_vms }}"
 
     - name: Wait for the machine to be reachable over SSH
       ansible.builtin.wait_for_connection:
         delay: 5
-        timeout: 300
+        timeout: 30
+        retries: 100
       delegate_to: "{{ item }}"
       loop: "{{ test_vms }}"

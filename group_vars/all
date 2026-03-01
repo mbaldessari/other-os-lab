@@ -29,7 +29,7 @@ vms:
     ip: 192.168.66.180
     cpus: 4
     ram: 40960
-    disk: 30
+    disk: 60
     cache: unsafe
     virtio_dir: w10
     image_file: Windows 10 Pro
@@ -41,7 +41,7 @@ vms:
     ip: 192.168.66.181
     cpus: 4
     ram: 40960
-    disk: 30
+    disk: 60
     cache: unsafe
     virtio_dir: w11
     image_file: Windows 11 Pro
