@@ -1,0 +1,39 @@
+---
+- name: Destroy macOS VMs
+  hosts: kvm
+  gather_facts: false
+
+  tasks:
+    - name: Check existing VMs
+      community.libvirt.virt:
+        command: list_vms
+      register: all_vms
+
+    - name: Destroy macOS VMs
+      community.libvirt.virt:
+        name: "{{ item }}"
+        state: destroyed
+      loop: "{{ macos_test_vms }}"
+      when: 'item in all_vms.list_vms'
+      ignore_errors: true
+
+    - name: Undefine macOS VMs
+      community.libvirt.virt:
+        name: "{{ item }}"
+        command: undefine
+        flags: "{{ vm_undefine_flags | default([]) }}"
+      loop: "{{ macos_test_vms }}"
+      when: 'item in all_vms.list_vms'
+      ignore_errors: true
+
+    - name: Remove VM disk images
+      ansible.builtin.file:
+        path: "{{ kvm_image_folder }}/{{ vms[item].image_file }}.qcow2"
+        state: absent
+      loop: "{{ macos_test_vms }}"
+
+    - name: Remove installer images
+      ansible.builtin.file:
+        path: "{{ kvm_image_folder }}/{{ vms[item].image_file }}-installer.img"
+        state: absent
+      loop: "{{ macos_test_vms }}"

@@ -1,0 +1,63 @@
+---
+- name: Deploy macOS VMs
+  hosts: kvm
+  gather_facts: false
+
+  tasks:
+    - name: Download macOS installer
+      ansible.builtin.shell: |
+        cd {{ osx_kvm.repo_dir }}
+        ./fetch-macOS-v2.py --version ventura
+      args:
+        creates: "{{ osx_kvm.repo_dir }}/BaseSystem.dmg"
+
+    - name: Convert macOS installer to IMG
+      ansible.builtin.shell: |
+        dmg2img -i {{ osx_kvm.repo_dir }}/BaseSystem.dmg {{ kvm_image_folder }}/{{ vms[item].image_file }}-installer.img
+      args:
+        creates: "{{ kvm_image_folder }}/{{ vms[item].image_file }}-installer.img"
+      loop: "{{ macos_test_vms }}"
+
+    - name: Create macOS VM disk
+      ansible.builtin.shell: |
+        qemu-img create -f qcow2 {{ kvm_image_folder }}/{{ vms[item].image_file }}.qcow2 {{ vms[item].disk }}G
+      args:
+        creates: "{{ kvm_image_folder }}/{{ vms[item].image_file }}.qcow2"
+      loop: "{{ macos_test_vms }}"
+
+    - name: Create macOS VMs
+      ansible.builtin.command: >-
+        virt-install
+        --name {{ item }}
+        --machine q35
+        --cpu host,kvm=off,hv_vendor_id=null,hv_time,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff
+        --vcpus {{ vms[item].cpus }}
+        --ram {{ vms[item].ram }}
+        --virt-type kvm
+        --os-variant {{ vms[item].variant }}
+        --network bridge={{ bridge_interface }},mac={{ vms[item].mac }}
+        --disk {{ kvm_image_folder }}/{{ vms[item].image_file }}.qcow2,format=qcow2,bus=sata
+        --disk {{ osx_kvm.repo_dir }}/OpenCore/OpenCore.qcow2,format=qcow2,bus=sata
+        --disk {{ kvm_image_folder }}/{{ vms[item].image_file }}-installer.img,format=raw,bus=sata
+        --boot loader={{ osx_kvm.repo_dir }}/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template={{ osx_kvm.repo_dir }}/OVMF_VARS.fd
+        --graphics spice,listen=127.0.0.1
+        --noautoconsole
+      loop: "{{ macos_test_vms }}"
+      retries: 3
+      delay: 10
+      register: vm_creation
+
+    - name: Wait for macOS installation to complete
+      ansible.builtin.pause:
+        prompt: "Please complete macOS installation via VNC, then press enter to continue"
+
+    - name: Wait for port 22 to become available
+      ansible.builtin.wait_for:
+        host: "{{ vms[item].ip }}"
+        port: 22
+        state: started
+        delay: 30
+        timeout: 3600
+      delegate_to: localhost
+      loop: "{{ macos_test_vms }}"
+      when: ansible_check_mode is not defined

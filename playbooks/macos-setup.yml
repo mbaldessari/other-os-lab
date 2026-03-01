@@ -1,0 +1,33 @@
+---
+- name: Setup macOS VM Prerequisites
+  hosts: kvm
+  gather_facts: true
+
+  tasks:
+    - name: Check KVM support
+      ansible.builtin.shell: |
+        lscpu | grep -E 'vmx|svm'
+      register: kvm_support
+      failed_when: kvm_support.stdout == ""
+
+    - name: Install required packages
+      ansible.builtin.package:
+        name: "{{ osx_kvm.packages }}"
+        state: present
+
+    - name: Clone OSX-KVM repository
+      ansible.builtin.git:
+        repo: "{{ osx_kvm.repo_url }}"
+        dest: "{{ osx_kvm.repo_dir }}"
+        depth: 1
+
+    - name: Configure KVM module parameters
+      ansible.builtin.copy:
+        content: "options kvm ignore_msrs=1"
+        dest: /etc/modprobe.d/kvm.conf
+      notify: reload kvm module
+
+  handlers:
+    - name: reload kvm module
+      ansible.builtin.shell: |
+        modprobe -r kvm && modprobe kvm

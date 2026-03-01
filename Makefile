@@ -40,6 +40,18 @@ configure11: ## configure windows 11 vm
 .PHONY: destroy
 destroy: ## destroy windows vms
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/destroy.yml
+
+.PHONY: macos-setup
+macos-setup: ## Setup macOS VM prerequisites
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/macos-setup.yml
+
+.PHONY: macos-deploy
+macos-deploy: ## Deploy macOS VMs
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/macos-deploy.yml
+
+.PHONY: macos-destroy
+macos-destroy: ## Destroy macOS VMs
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/macos-destroy.yml
 ##@ CI / Linter tasks
 .PHONY: lint
 lint: ## Run ansible-lint on the codebase
