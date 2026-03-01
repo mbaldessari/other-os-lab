@@ -25,9 +25,9 @@ deps: ## Install ansible-galaxy collections and roles from requirements.yml
 	ansible-galaxy role install -r requirements.yml
 
 ##@ Common Tasks
-.PHONY: copy-iso
-copy-iso: ## copy-iso to hypervisoer
-	ansible-playbook $(ANSIBLE_ARGS) playbooks/copy-iso.yml
+.PHONY: win-iso
+win-iso: ## configure windows iso to hypervisoer
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/win-iso.yml
 
 .PHONY: deploy
 deploy: ## deploy windows vms
