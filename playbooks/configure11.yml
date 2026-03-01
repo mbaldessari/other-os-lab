@@ -15,3 +15,17 @@
         name: git
         state: present
 
+    - name: Install Pixi on Windows
+      ansible.windows.win_shell: |
+        $progressPreference = 'silentlyContinue'
+        powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+      args:
+        creates: "C:\\Users\\Admin\\.pixi\\bin\\pixi.exe"
+
+    - name: Clone FreeCAD
+      ansible.windows.win_shell: |
+        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+        git clone --recurse-submodules https://github.com/FreeCAD/FreeCAD.git FreeCAD-src-2
+      args:
+        chdir: "C:\\Users\\Admin"
+        creates: "C:\\Users\\Admin\\FreeCAD-src-2\\README.md"
