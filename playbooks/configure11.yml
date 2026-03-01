@@ -28,4 +28,4 @@
         git clone --recurse-submodules https://github.com/FreeCAD/FreeCAD.git FreeCAD-src-2
       args:
         chdir: "C:\\Users\\Admin"
-        creates: "C:\\Users\\Admin\\FreeCAD-src-2\\README.md"
+        creates: "C:\\Users\\Admin\\FreeCAD-src\\README.md"
