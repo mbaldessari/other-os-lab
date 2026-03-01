@@ -1,0 +1,69 @@
+---
+- name: Deploy VMs
+  hosts: kvm
+  gather_facts: false
+  tasks:
+    - name: Create vms VMs
+      ansible.builtin.command: >-
+        virt-install
+        --name {{ item }}
+        --hvm
+        --virt-type kvm
+        --arch {{ arch }}
+        --console pty,target_type=serial
+        --os-variant "{{ vms[item].variant }}"
+        --network bridge="{{ bridge_interface }}",mac="{{ vms[item].mac }}"
+        --vcpus {{ vms[item].cpus }}
+        --ram {{ vms[item].ram }}
+        --disk pool={{ vms[item].disk_pool }},size={{ vms[item].disk }},format=qcow2,bus=virtio,cache={{ vms[item].cache }}
+        --cdrom {{ kvm_image_folder }}/unattended-{{ vms[item].iso }}
+        --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
+        --check disk_size=off
+        --graphics spice,listen=127.0.0.1
+        --noautoconsole
+      with_items: "{{ san_nodes }}"
+      retries: 0
+      delay: 10
+      register: vm_creation
+      loop: "{{ test_vms }}"
+
+    - name: Wait for VM to be stopped
+      ansible.builtin.shell: |
+        set -e -o pipefail
+        virsh list --all | grep -w "{{ item }}" | grep -v running
+      register: running
+      retries: 100
+      delay: 20
+      until: running is not failed
+      loop: "{{ test_vms }}"
+
+    - name: Inject the virtio drivers on the running disk via virt-customize
+      ansible.builtin.command: |
+        virt-customize -a "{{ kvm_image_folder }}/{{ item }}.qcow2" --inject-virtio-win "{{ kvm_image_folder }}/{{ virtio_iso }}"
+      loop: "{{ test_vms }}"
+
+    - name: Start vm
+      ansible.builtin.command: |
+        virsh start "{{ item }}"
+      loop: "{{ test_vms }}"
+      retries: 3
+      delay: 10
+      register: restart
+      until: restart is not failed
+
+    - name: Wait for port 22 to become available
+      ansible.builtin.wait_for:
+        host: "{{ vms[item].ip }}"
+        port: 22
+        state: started
+        delay: 10
+        timeout: 1800
+      delegate_to: localhost
+      loop: "{{ test_vms }}"
+
+    - name: Wait for the machine to be reachable over SSH
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        timeout: 300
+      delegate_to: "{{ item }}"
+      loop: "{{ test_vms }}"

@@ -1,0 +1,134 @@
+---
+- name: Copy windows isos to hypervisor
+  hosts: kvm
+  gather_facts: false
+  tasks:
+    - name: Install needed utils
+      ansible.builtin.dnf:
+        name:
+          - xorriso
+          - syslinux-nonlinux
+          - virt-install
+          - wimlib-utils
+          - guestfs-tools
+          - hivex
+        state: present
+
+    - name: Copy windows isos to kvm node
+      ansible.posix.synchronize:
+        src: "{{ download_folder }}/{{ vms[item].iso }}"
+        dest: "{{ kvm_image_folder }}/{{ vms[item].iso }}"
+        mode: push
+      loop: "{{ test_vms }}"
+
+    - name: Copy virtio-iso to kvm node
+      ansible.posix.synchronize:
+        src: "{{ download_folder }}/{{ virtio_iso }}"
+        dest: "{{ kvm_image_folder }}/{{ virtio_iso }}"
+        mode: push
+
+    - name: Copy unattended.xml to kvm node
+      ansible.builtin.template:
+        src: "../templates/autounattend.xml.j2"
+        dest: "/tmp/autounattend-{{ item }}.xml"
+      loop: "{{ test_vms }}"
+
+    - name: Set correct permissions and SELinux context for KVM isos
+      ansible.builtin.file:
+        path: "{{ kvm_image_folder }}/{{ vms[item].iso }}"
+        owner: qemu
+        group: qemu
+        mode: '0644'
+        setype: virt_content_t
+      loop: "{{ test_vms }}"
+
+    - name: Set correct permissions and SELinux context for KVM virtio-iso
+      ansible.builtin.file:
+        path: "{{ kvm_image_folder }}/{{ virtio_iso }}"
+        owner: qemu
+        group: qemu
+        mode: '0644'
+        setype: virt_content_t
+
+    - name: Extract virtio drivers
+      ansible.builtin.shell: |
+        set -ex
+        umount "/tmp/virtiodrivers-mount" || /bin/true
+        rm -rvf "/tmp/virtiodrivers-extracted" "/tmp/virtiodrivers-mount"
+        mkdir "/tmp/virtiodrivers-extracted" "/tmp/virtiodrivers-mount"
+        mount -o loop "{{ kvm_image_folder }}/{{ virtio_iso }}" "/tmp/virtiodrivers-mount"
+        cp -rv "/tmp/virtiodrivers-mount/"* "/tmp/virtiodrivers-extracted"
+        umount "/tmp/virtiodrivers-mount"
+
+    - name: Cleanup envs a bit
+      ansible.builtin.shell: |
+        set -ex
+        umount "/tmp/{{ item }}-iso-mount" || /bin/true
+        rm -rf "/tmp/{{ item }}-iso-extracted" "/tmp/{{ item }}-iso-mount"
+        rm -f "{{ kvm_image_folder }}/unattended-{{ vms[item].iso }}"
+      loop: "{{ test_vms }}"
+
+    - name: Patch the windows ISOs to autoboot automatically so WinPE can see storage
+      ansible.builtin.shell: |
+        set -ex
+        mkdir "/tmp/{{ item }}-iso-extracted" "/tmp/{{ item }}-iso-mount"
+        mount -o loop "{{ kvm_image_folder }}/{{ vms[item].iso }}" "/tmp/{{ item }}-iso-mount"
+        cp -r "/tmp/{{ item }}-iso-mount/"* "/tmp/{{ item }}-iso-extracted"
+        umount "/tmp/{{ item }}-iso-mount"
+        cp "/tmp/autounattend-{{ item }}.xml" "/tmp/{{ item }}-iso-extracted/autounattend.xml"
+        mkdir '/tmp/{{ item }}-iso-extracted/virtio'
+        cp -rv "/tmp/virtiodrivers-extracted/viostor/{{ vms[item].virtio_dir }}/amd64/"* "/tmp/{{ item }}-iso-extracted/virtio"
+        cp -rv "/tmp/virtiodrivers-extracted/vioscsi/{{ vms[item].virtio_dir }}/amd64/"* "/tmp/{{ item }}-iso-extracted/virtio"
+      loop: "{{ test_vms }}"
+
+    # - name: Inject the virtio drivers in the boot and install wim
+    #   ansible.builtin.shell: |
+    #     set -ex -o pipefail
+    #     # In boot.wim Index 2 is typically the Windows Setup environment
+    #     # wimoptimize "/tmp/{{ item }}-iso-extracted/sources/boot.wim"
+    #     for i in $(wiminfo "/tmp/{{ item }}-iso-extracted/sources/boot.wim" | grep ^Index: | awk '{ print $2 }'); do
+    #       wimupdate "/tmp/{{ item }}-iso-extracted/sources/boot.wim" $i --command="add /tmp/virtiodrivers-extracted/viostor/{{ vms[item].virtio_dir }}/amd64/ /Windows/Inf" &> "/tmp/inject-{{ item }}-boot-$i.log"
+    #       wimupdate "/tmp/{{ item }}-iso-extracted/sources/boot.wim" $i --command="add /tmp/virtiodrivers-extracted/vioscsi/{{ vms[item].virtio_dir }}/amd64/ /Windows/Inf" &> "/tmp/inject-{{ item }}-boot-$i.log"
+    #     done
+    #     for i in $(wiminfo "/tmp/{{ item }}-iso-extracted/sources/install.wim" | grep ^Index: | awk '{ print $2 }'); do
+    #       wimupdate "/tmp/{{ item }}-iso-extracted/sources/install.wim" $i --command="add /tmp/virtiodrivers-extracted/viostor/{{ vms[item].virtio_dir }}/amd64/ /Windows/Inf" &> "/tmp/inject-{{ item }}-install-$i.log"
+    #       wimupdate "/tmp/{{ item }}-iso-extracted/sources/install.wim" $i --command="add /tmp/virtiodrivers-extracted/vioscsi/{{ vms[item].virtio_dir }}/amd64/ /Windows/Inf" &> "/tmp/inject-{{ item }}-install-$i.log"
+    #     done
+    #     wimoptimize "/tmp/{{ item }}-iso-extracted/sources/boot.wim"
+    #     wimoptimize "/tmp/{{ item }}-iso-extracted/sources/install.wim"
+    #   loop: "{{ test_vms }}"
+
+    # - name: Double check the virtio stuff is in the boot and install vim
+    #   ansible.builtin.shell: |
+    #     set -ex -o pipefail
+    #     wimdir "/tmp/{{ item }}-iso-extracted/sources/boot.wim" 2 | grep -e viostor -e vioscsi
+    #     wimdir "/tmp/{{ item }}-iso-extracted/sources/install.wim" 1 | grep -e viostor -e vioscsi
+    #   loop: "{{ test_vms }}"
+
+    - name: Build the unattended iso
+      ansible.builtin.command: >-
+        xorriso -as mkisofs
+        -R -J
+        -iso-level 3
+        -full-iso9660-filenames
+        -volid "WIN_AUTO"
+        --grub2-mbr /usr/share/syslinux/isohdpfx.bin
+        -eltorito-boot boot/etfsboot.com
+        -no-emul-boot -boot-load-size 8
+        -eltorito-alt-boot
+        -e 'efi/microsoft/boot/efisys_noprompt.bin'
+        -no-emul-boot
+        -isohybrid-gpt-basdat
+        -output "{{ kvm_image_folder }}/unattended-{{ vms[item].iso }}"
+        "/tmp/{{ item }}-iso-extracted"
+      loop: "{{ test_vms }}"
+
+    - name: Set correct permissions and SELinux context for KVM unattend isos
+      ansible.builtin.file:
+        path: "{{ kvm_image_folder }}/unattended-{{ vms[item].iso }}"
+        owner: qemu
+        group: qemu
+        mode: '0644'
+        setype: virt_content_t
+      loop: "{{ test_vms }}"
+

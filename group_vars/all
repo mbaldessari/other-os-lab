@@ -1,0 +1,43 @@
+---
+base_dir: "{{ playbook_dir | dirname }}"
+template_dir: "{{ base_dir }}/templates"
+
+# Connection defaults
+ansible_user: root
+
+arch: "x86_64"
+download_folder: "{{ '~/Downloads' | expanduser }}"
+kvm_image_folder: /var/lib/libvirt/images
+bridge_interface: "br0"
+virtio_iso: virtio-win-0.1.285.iso
+winpass: "{{ lookup('file', '~/.winvmpass') }}"
+ssh_pubkey: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
+test_vms:
+  # Windows 10 is currently broken for god knows what reasons
+  # - win10
+  - win11
+vms:
+  win10:
+    iso: Win10_22H2_EnglishInternational_x64v1.iso
+    variant: win10
+    disk_pool: default
+    mac: "52:54:66:66:66:10"
+    ip: 192.168.66.180
+    cpus: 4
+    ram: 40960
+    disk: 30
+    cache: unsafe
+    virtio_dir: w10
+    image_file: Windows 10 Pro
+  win11:
+    iso: Win11_25H2_EnglishInternational_x64.iso
+    variant: win11
+    disk_pool: default
+    mac: "52:54:66:66:66:11"
+    ip: 192.168.66.181
+    cpus: 4
+    ram: 40960
+    disk: 30
+    cache: unsafe
+    virtio_dir: w11
+    image_file: Windows 11 Pro

@@ -1,0 +1,8 @@
+---
+collections: []
+# - community.general
+# - ansible.posix
+
+# roles:
+#   - name: geerlingguy.docker
+#     version: "6.1.0"

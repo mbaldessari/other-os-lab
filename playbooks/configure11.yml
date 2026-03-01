@@ -1,0 +1,13 @@
+---
+- name: Deploy VMs
+  hosts: win11
+  become: yes
+  become_method: runas
+  gather_facts: false
+  tasks:
+    - name: Create an empty configuration file
+      ansible.windows.win_file:
+        path: C:\placeholder.txt
+        state: touch
+
+

@@ -1,0 +1,17 @@
+---
+- name: Destroy VMs
+  hosts: kvm
+  gather_facts: false
+  tasks:
+    - name: Check if vms already exist
+      community.libvirt.virt:
+        command: list_vms
+      register: all_vms
+
+    - name: Destroy vms
+      ansible.builtin.shell: |
+        virsh destroy {{ item }}
+        virsh undefine --nvram --remove-all-storage {{ item }}
+      when: 'item in all_vms.list_vms'
+      loop: "{{ test_vms }}"
+      failed_when: false
