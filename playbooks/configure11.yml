@@ -15,6 +15,63 @@
         name: git
         state: present
 
+    - name: Install neovim using Chocolatey
+      chocolatey.chocolatey.win_chocolatey:
+        name: neovim
+        state: present
+
+    - name: Add a custom directory to the User PATH
+      ansible.windows.win_path:
+        elements:
+          - "C:\\tools\\neovim\\nvim-win64\\bin"
+        scope: user
+        state: present
+
+    - name: Install Visual Studio 2022 Community with C++ Workload
+      ansible.windows.win_package:
+        path: https://aka.ms/vs/17/release/vs_community.exe
+        product_id: '{F4BD5440-2104-43C4-A57E-8D523B2A1F45}' # Standard GUID for VS 2022
+        arguments:
+          - --quiet
+          - --wait
+          - --norestart
+          - --add Microsoft.VisualStudio.Workload.NativeDesktop
+          - --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+          - --add Microsoft.VisualStudio.Component.Windows10SDK.19041
+          - --includeRecommended
+        state: present
+
+    - name: Install visual studio using Chocolatey
+      chocolatey.chocolatey.win_chocolatey:
+        name:
+          - visualstudio2022buildtools
+          - visualstudio2022-workload-vctools
+        state: present
+      register: choco_install
+      failed_when:
+        - choco_install.rc != 0
+        - choco_install.rc != 3010  # Treat 3010 as "success but needs reboot"
+
+    - name: Install Windows 11 SDK
+      chocolatey.chocolatey.win_chocolatey:
+        name: windows-sdk-11-version-22h2-all
+        state: present
+
+    - name: Ensure specific VS components are present
+      chocolatey.chocolatey.win_chocolatey:
+        name: visualstudio2022-workload-vctools
+        install_args: "--add Microsoft.VisualStudio.Component.Windows11SDK.22621 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+        state: present
+
+    - name: Reboot if Chocolatey says so
+      ansible.windows.win_reboot:
+      when: choco_install.rc == 3010
+
+    - name: Wait a bit
+      ansible.builtin.pause:
+        seconds: 120
+      when: choco_install.rc == 3010
+
     - name: Install Pixi on Windows
       ansible.windows.win_shell: |
         $progressPreference = 'silentlyContinue'
@@ -29,6 +86,7 @@
       args:
         chdir: "C:\\Users\\Admin"
         creates: "C:\\Users\\Admin\\FreeCAD-src\\README.md"
+
 
     - name: Configure pixi env for FreeCAD
       ansible.windows.win_shell: |

@@ -63,11 +63,11 @@ osx_kvm:
   repo_dir: "/opt/OSX-KVM"
   packages:
     - qemu-system-x86
-    - libvirt-daemon-system
+    - libvirt-daemon
     - bridge-utils
     - virt-manager
     - libguestfs-tools
-    - p7zip-full
+    - p7zip
     - dmg2img
     - git
     - python3-requests
