@@ -1,7 +1,9 @@
 ---
-collections: []
-# - community.general
-# - ansible.posix
+collections:
+ - community.general
+ - ansible.posix
+ - chocolatey.chocolatey
+ - ansible.windows
 
 # roles:
 #   - name: geerlingguy.docker

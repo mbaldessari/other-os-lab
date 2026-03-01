@@ -10,4 +10,8 @@
         path: C:\placeholder.txt
         state: touch
 
+    - name: Install Git using Chocolatey
+      chocolatey.chocolatey.win_chocolatey:
+        name: git
+        state: present
 
