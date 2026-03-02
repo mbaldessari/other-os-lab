@@ -10,6 +10,11 @@
         name: git
         state: present
 
+    - name: Set git windows crlf
+      ansible.windows.win_shell: |
+        git config --global core.safecrlf false
+        git config --global core.autocrlf true
+
     - name: Install neovim using Chocolatey
       chocolatey.chocolatey.win_chocolatey:
         name: neovim
@@ -98,6 +103,7 @@
 
     # - name: Configure pixi env for FreeCAD
     #   ansible.windows.win_shell: |
+    #     "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
     #     C:\\Users\\Admin\\.pixi\\bin\\pixi.exe run configure
     #   args:
     #     chdir: "C:\\Users\\Admin\\FreeCAD-src"
