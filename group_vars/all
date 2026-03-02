@@ -17,6 +17,7 @@ test_vms:
   # - win10
   - win11
 
+freecad_git_path: "{{ '~/Devel/FreeCAD/' | expanduser }}"
 # Test VMs list for macOS
 macos_test_vms:
   - macos_ventura
