@@ -41,7 +41,6 @@
         C:\Users\Admin\Downloads\vs_community.exe
         --add Microsoft.VisualStudio.Workload.NativeDesktop
         --add Microsoft.VisualStudio.Component.VC.v143.x86.x64
-        --downloadThenInstall
         --quiet --norestart --wait
       args:
         creates: "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\devenv.exe"
