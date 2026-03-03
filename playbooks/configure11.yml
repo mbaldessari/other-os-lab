@@ -41,7 +41,6 @@
         C:\Users\Admin\Downloads\vs_community.exe
         --add Microsoft.VisualStudio.Workload.NativeDesktop
         --add Microsoft.VisualStudio.Component.VC.v143.x86.x64
-        --includeRecommended
         --downloadThenInstall
         --quiet --norestart --wait
       args:
