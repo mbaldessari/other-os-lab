@@ -37,6 +37,10 @@ deploy: ## deploy windows vms
 configure11: ## configure windows 11 vm
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/configure11.yml
 
+.PHONY: buildfreecad
+buildfreecad: ## build freecad
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/buildfreecad.yml
+
 .PHONY: destroy
 destroy: ## destroy windows vms
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/destroy.yml
