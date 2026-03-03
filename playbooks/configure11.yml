@@ -30,53 +30,26 @@
 
     - name: Download Visual Studio Community 2026 bootstrapper
       ansible.windows.win_get_url:
-        url: https://aka.ms/vs/18/release/vs_community.exe
+        url: https://aka.ms/vs/18/Stable/vs_community.exe
         dest: "C:\\Users\\Admin\\Downloads\\vs_community.exe"
       tags:
         - vs
 
-    - name: Install Visual Studio Community 2026 (base)
-      ansible.windows.win_shell: >
-        Start-Process -FilePath "C:\Users\Admin\Downloads\vs_community.exe"
-        -ArgumentList "--quiet", "--norestart", "--wait"
-        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
+    - name: Install VS Community 2026 with C++ workload and v143 tools
+      ansible.windows.win_command: >
+        C:\Users\Admin\Downloads\vs_community.exe
+        --add Microsoft.VisualStudio.Workload.NativeDesktop
+        --add Microsoft.VisualStudio.Component.VC.v143.x86.x64
+        --includeRecommended
+        --downloadThenInstall
+        --quiet --norestart --wait
       args:
         creates: "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\devenv.exe"
       tags:
         - vs
 
-    - name: Reboot after VS base install
+    - name: Reboot after VS install
       ansible.windows.win_reboot:
-      tags:
-        - vs
-
-    - name: Add Desktop development with C++ workload
-      ansible.windows.win_shell: >
-        Start-Process -FilePath "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe"
-        -ArgumentList "modify",
-        "--installPath", "`"C:\Program Files\Microsoft Visual Studio\18\Community`"",
-        "--add", "Microsoft.VisualStudio.Workload.NativeDesktop",
-        "--includeRecommended",
-        "--downloadThenInstall",
-        "--quiet", "--norestart"
-        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
-      tags:
-        - vs
-
-    - name: Reboot after C++ workload install
-      ansible.windows.win_reboot:
-      tags:
-        - vs
-
-    - name: Add MSVC v143 build tools component
-      ansible.windows.win_shell: >
-        Start-Process -FilePath "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe"
-        -ArgumentList "modify",
-        "--installPath", "`"C:\Program Files\Microsoft Visual Studio\18\Community`"",
-        "--add", "Microsoft.VisualStudio.Component.VC.v143.x86.x64",
-        "--downloadThenInstall",
-        "--quiet", "--norestart"
-        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
       tags:
         - vs
 
