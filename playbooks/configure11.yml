@@ -64,5 +64,4 @@
       ansible.builtin.shell: |
         scp -rp "{{ freecad_git_path }}" win11:
       tags:
-        - rsync
-
+        - scp
