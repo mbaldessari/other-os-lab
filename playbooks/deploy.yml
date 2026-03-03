@@ -40,7 +40,7 @@
 
     - name: Inject the virtio drivers on the running disk via virt-customize
       ansible.builtin.command: |
-        virt-customize -a "{{ kvm_image_folder }}/{{ item }}.qcow2" --inject-virtio-win "{{ kvm_image_folder }}/{{ virtio_iso }}"
+        virt-customize -a "{{ kvm_image_folder }}/{{ item }}.img" --inject-virtio-win "{{ kvm_image_folder }}/{{ virtio_iso }}"
       loop: "{{ test_vms }}"
 
     - name: Start vm
