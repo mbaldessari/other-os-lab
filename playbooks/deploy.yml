@@ -63,7 +63,7 @@
 
     - name: Wait a bit
       ansible.builtin.pause:
-        seconds: 30
+        seconds: 120
 
     - name: Reboot after the full install
       ansible.windows.win_reboot:
