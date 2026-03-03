@@ -40,9 +40,9 @@ vms:
     disk_pool: default
     mac: "52:54:66:66:66:11"
     ip: 192.168.66.181
-    cpus: 4
-    ram: 40960
-    disk: 80
+    cpus: 12
+    ram: 20960
+    disk: 150
     cache: unsafe
     virtio_dir: w11
     image_file: Windows 11 Pro
