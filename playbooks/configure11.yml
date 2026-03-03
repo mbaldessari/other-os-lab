@@ -16,17 +16,17 @@
         git config --global core.safecrlf false
         git config --global core.autocrlf true
 
-    - name: Install neovim using Chocolatey
-      chocolatey.chocolatey.win_chocolatey:
-        name: neovim
-        state: present
+    # - name: Install neovim using Chocolatey
+    #   chocolatey.chocolatey.win_chocolatey:
+    #     name: neovim
+    #     state: present
 
-    - name: Add a custom directory to the User PATH
-      ansible.windows.win_path:
-        elements:
-          - "C:\\tools\\neovim\\nvim-win64\\bin"
-        scope: user
-        state: present
+    # - name: Add a custom directory to the User PATH
+    #   ansible.windows.win_path:
+    #     elements:
+    #       - "C:\\tools\\neovim\\nvim-win64\\bin"
+    #     scope: user
+    #     state: present
 
     - name: Download Visual Studio Community 2026 bootstrapper
       ansible.windows.win_get_url:
