@@ -1,0 +1,55 @@
+Install MS Visual Studio Community edition 2026
+
+Install the bare minimum and restart
+
+
+FROM CMD
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
+C:\Users\Admin\.pixi\bin\pixi.exe run configure
+
+Pixi task (initialize): git submodule update --init --recursive
+
+Pixi task (configure-debug): cmake --preset conda-windows-debug -DFREECAD_LIBPACK_DIR=.pixi/envs/default/Library -DFREECAD_LIBPACK_USE=ON -DCMAKE_GENERATOR_PLATFORM= -DCMAKE_GENERATOR_TOOLSET=
+-- Using ccache found at: C:/Users/Admin/FreeCAD/.pixi/envs/default/Library/bin/ccache.exe
+-- Compiler: MSVC, version: 19.50.35725.0
+-- prefix: C:/Users/Admin/FreeCAD/.pixi/envs/default/Library
+-- bindir: bin
+-- datadir: data
+-- docdir: doc
+-- includedir: include
+-- libdir: lib
+-- cmake: 4.2.3
+CMake Warning at cMake/FreeCAD_Helpers/InitializeFreeCADBuildOptions.cmake:61 (message):
+
+  CouldnotlocateC:/Users/Admin/FreeCAD/.pixi/envs/default/Library/plugins/imageformats/qsvg.dll
+Call Stack (most recent call first):
+  CMakeLists.txt:74 (InitializeFreeCADBuildOptions)
+
+
+Libpack NOT found.
+If you intend to use a Windows libpack, set the FREECAD_LIBPACK_DIR to the libpack directory.
+-- Visit: https://github.com/FreeCAD/FreeCAD-Libpack/releases/ for Windows libpack downloads.
+-- Using Qt5 directory from LibPack in C:/Users/Admin/FreeCAD/.pixi/envs/default/Library/lib/cmake/Qt5
+CMake Error at cMake/FreeCAD_Helpers/ChooseQtVersion.cmake:92 (message):
+  Could not find a valid Qt installation.  Consider setting Qt5_DIR or
+  Qt6_DIR (as needed).
+Call Stack (most recent call first):
+  cMake/FreeCAD_Helpers/InitializeFreeCADBuildOptions.cmake:72 (ChooseQtVersion)
+  CMakeLists.txt:74 (InitializeFreeCADBuildOptions)
+
+
+-- Configuring incomplete, errors occurred!
+
+
+Step 1: Install the v143 toolset in VS 2026
+
+Open Visual Studio Installer and modify your VS 2026 installation:
+
+1. Click "Modify" on Visual Studio Community 2026
+2. Go to the "Individual components" tab
+3. Search for "v143"
+4. Check "MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest)"
+5. Click "Modify" to install
+
+
