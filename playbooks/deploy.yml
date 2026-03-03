@@ -13,9 +13,10 @@
         --console pty,target_type=serial
         --os-variant "{{ vms[item].variant }}"
         --network bridge="{{ bridge_interface }}",mac="{{ vms[item].mac }}"
+        --cpu host-passthrough
         --vcpus {{ vms[item].cpus }},sockets=1,cores={{ vms[item].cpus }},threads=1
         --ram {{ vms[item].ram }}
-        --disk pool={{ vms[item].disk_pool }},size={{ vms[item].disk }},format=qcow2,bus=virtio,cache={{ vms[item].cache }}
+        --disk pool={{ vms[item].disk_pool }},size={{ vms[item].disk }},format=raw,bus=virtio,cache={{ vms[item].cache }},io=threads
         --cdrom {{ kvm_image_folder }}/unattended-{{ vms[item].iso }}
         --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
         --check disk_size=off
