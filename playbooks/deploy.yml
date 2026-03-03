@@ -66,6 +66,10 @@
       ansible.builtin.pause:
         seconds: 120
 
+- name: Reboot Windows VMs after deploy
+  hosts: win11
+  gather_facts: false
+  tasks:
     - name: Reboot after the full install
       ansible.windows.win_reboot:
 
