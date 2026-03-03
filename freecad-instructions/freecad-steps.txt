@@ -3,7 +3,7 @@ Install MS Visual Studio Community edition 2026
 Install the bare minimum and restart the VM
 
 Reopen MS Visual Studio Installer, Individual Components and pick
-Check "MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest)"
+Check "MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest)". Also choose the
 Choose Download all, then install (seems to be more robust in my testing)
 It won't show any special progress after the download for *reasons*
 wait a few mins and reboot the vm.

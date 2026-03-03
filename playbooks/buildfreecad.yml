@@ -1,14 +1,18 @@
 ---
-- name: Build VMs
+- name: Build FreeCAD
   hosts: win11
-  become: yes
-  become_method: runas
   gather_facts: false
   tasks:
-    - name: Configure pixi env for FreeCAD
+    - name: Install pixi environment for FreeCAD
       ansible.windows.win_shell: |
-        "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
-        "C:\Users\Admin\.pixi\bin\pixi.exe" run configure
+        C:\Users\Admin\.pixi\bin\pixi.exe install
       args:
         chdir: "C:\\Users\\Admin\\FreeCAD"
-        creates: "C:\\Users\\Admin\\FreeCAD\\.pixi"
+
+    - name: Configure FreeCAD build with VS environment
+      ansible.windows.win_shell: >
+        cmd /c '"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
+        -arch=amd64 -host_arch=amd64 -vcvars_ver=14.44
+        && C:\Users\Admin\.pixi\bin\pixi.exe run configure'
+      args:
+        chdir: "C:\\Users\\Admin\\FreeCAD"

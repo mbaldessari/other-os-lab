@@ -28,56 +28,57 @@
         scope: user
         state: present
 
-    # - name: Install visualstudio2022 community
-    #   win_chocolatey:
-    #     name: visualstudio2022community
-    #     version: '117.14.27'
-    #     state: present
+    - name: Download Visual Studio Community 2026 bootstrapper
+      ansible.windows.win_get_url:
+        url: https://aka.ms/vs/18/release/vs_community.exe
+        dest: "C:\\Users\\Admin\\Downloads\\vs_community.exe"
+      tags:
+        - vs
 
-    # - name: Install Visual Studio 2022 Community with C++ Workload
-    #   ansible.windows.win_package:
-    #     path: https://aka.ms/vs/17/release/vs_community.exe
-    #     product_id: '{F4BD5440-2104-43C4-A57E-8D523B2A1F45}' # Standard GUID for VS 2022
-    #     arguments:
-    #       - --quiet
-    #       - --wait
-    #       - --norestart
-    #       - --add Microsoft.VisualStudio.Workload.NativeDesktop
-    #       - --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64
-    #       - --add Microsoft.VisualStudio.Component.Windows10SDK.19041
-    #       - --includeRecommended
-    #     state: present
-    #
-    # - name: Install visual studio using Chocolatey
-    #   chocolatey.chocolatey.win_chocolatey:
-    #     name:
-    #       - visualstudio2022buildtools
-    #       - visualstudio2022-workload-vctools
-    #     state: present
-    #   register: choco_install
-    #   failed_when:
-    #     - choco_install.rc != 0
-    #     - choco_install.rc != 3010  # Treat 3010 as "success but needs reboot"
+    - name: Install Visual Studio Community 2026 (base)
+      ansible.windows.win_shell: >
+        Start-Process -FilePath "C:\Users\Admin\Downloads\vs_community.exe"
+        -ArgumentList "--quiet", "--norestart", "--wait"
+        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
+      args:
+        creates: "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\devenv.exe"
+      tags:
+        - vs
 
-    # - name: Install Windows 11 SDK
-    #   chocolatey.chocolatey.win_chocolatey:
-    #     name: windows-sdk-11-version-22h2-all
-    #     state: present
-    #
-    # - name: Ensure specific VS components are present
-    #   chocolatey.chocolatey.win_chocolatey:
-    #     name: visualstudio2022-workload-vctools
-    #     install_args: "--add Microsoft.VisualStudio.Component.Windows11SDK.22621 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
-    #     state: present
-    #
-    # - name: Reboot if Chocolatey says so
-    #   ansible.windows.win_reboot:
-    #   when: choco_install.rc == 3010
-    #
-    # - name: Wait a bit
-    #   ansible.builtin.pause:
-    #     seconds: 120
-    #   when: choco_install.rc == 3010
+    - name: Reboot after VS base install
+      ansible.windows.win_reboot:
+      tags:
+        - vs
+
+    - name: Add Desktop development with C++ workload
+      ansible.windows.win_shell: >
+        Start-Process -FilePath "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe"
+        -ArgumentList "modify",
+        "--installPath", "`"C:\Program Files\Microsoft Visual Studio\18\Community`"",
+        "--add", "Microsoft.VisualStudio.Workload.NativeDesktop",
+        "--includeRecommended",
+        "--downloadThenInstall",
+        "--quiet", "--norestart"
+        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
+      tags:
+        - vs
+
+    - name: Reboot after C++ workload install
+      ansible.windows.win_reboot:
+      tags:
+        - vs
+
+    - name: Add MSVC v143 build tools component
+      ansible.windows.win_shell: >
+        Start-Process -FilePath "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe"
+        -ArgumentList "modify",
+        "--installPath", "`"C:\Program Files\Microsoft Visual Studio\18\Community`"",
+        "--add", "Microsoft.VisualStudio.Component.VC.v143.x86.x64",
+        "--downloadThenInstall",
+        "--quiet", "--norestart"
+        -Wait -NoNewWindow -PassThru | ForEach-Object { exit $_.ExitCode }
+      tags:
+        - vs
 
     - name: Install Pixi on Windows
       ansible.windows.win_shell: |
@@ -93,19 +94,3 @@
       tags:
         - rsync
 
-    # - name: Clone FreeCAD
-    #   ansible.windows.win_shell: |
-    #     $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-    #     git clone --recurse-submodules https://github.com/FreeCAD/FreeCAD.git FreeCAD-src
-    #   args:
-    #     chdir: "C:\\Users\\Admin"
-    #     creates: "C:\\Users\\Admin\\FreeCAD-src\\README.md"
-
-
-    # - name: Configure pixi env for FreeCAD
-    #   ansible.windows.win_shell: |
-    #     "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
-    #     C:\\Users\\Admin\\.pixi\\bin\\pixi.exe run configure
-    #   args:
-    #     chdir: "C:\\Users\\Admin\\FreeCAD-src"
-    #     creates: "C:\\Users\\Admin\\FreeCAD-src\\.pixi"
