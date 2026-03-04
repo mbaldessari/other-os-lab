@@ -28,23 +28,23 @@
     #     scope: user
     #     state: present
 
-    - name: Download Visual Studio Community 2026 bootstrapper
+    - name: Download Visual Studio Build Tools 2026 bootstrapper
       ansible.windows.win_get_url:
-        url: https://aka.ms/vs/18/Stable/vs_community.exe
-        dest: "C:\\Users\\Admin\\Downloads\\vs_community.exe"
+        url: https://aka.ms/vs/18/Stable/vs_buildtools.exe
+        dest: "C:\\Users\\Admin\\Downloads\\vs_buildtools.exe"
       tags:
         - vs
 
     # https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=visualstudio
-    - name: Install VS Community 2026 with C++ workload and v143 tools
+    - name: Install VS Build Tools 2026 with C++ workload
       ansible.windows.win_command: >
-        C:\Users\Admin\Downloads\vs_community.exe
-        --add Microsoft.VisualStudio.Workload.NativeDesktop
-        --add Microsoft.VisualStudio.Component.VC.v143.x86.x64
-        --includeRecommended
+        C:\Users\Admin\Downloads\vs_buildtools.exe
+        --add Microsoft.VisualStudio.Workload.VCTools
+        --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+        --add Microsoft.VisualStudio.Component.Windows11SDK.26100
         --quiet --norestart --wait
       args:
-        creates: "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\devenv.exe"
+        creates: "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC"
       tags:
         - vs
 
