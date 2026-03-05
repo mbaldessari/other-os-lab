@@ -86,3 +86,4 @@ osx_kvm:
     - dmg2img
     - git
     - python3-requests
+    - edk2-ovmf

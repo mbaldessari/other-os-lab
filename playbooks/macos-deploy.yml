@@ -30,7 +30,7 @@
         virt-install
         --name {{ item }}
         --machine q35
-        --cpu host,kvm=off,hv_vendor_id=null,hv_time,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff
+        --cpu host-passthrough
         --vcpus {{ vms[item].cpus }},sockets=1,cores={{ vms[item].cpus }},threads=1
         --ram {{ vms[item].ram }}
         --virt-type kvm
@@ -39,7 +39,7 @@
         --disk {{ kvm_image_folder }}/{{ vms[item].image_file }}.qcow2,format=qcow2,bus=sata
         --disk {{ osx_kvm.repo_dir }}/OpenCore/OpenCore.qcow2,format=qcow2,bus=sata
         --disk {{ kvm_image_folder }}/{{ vms[item].image_file }}-installer.img,format=raw,bus=sata
-        --boot loader={{ osx_kvm.repo_dir }}/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template={{ osx_kvm.repo_dir }}/OVMF_VARS.fd
+        --boot loader=/var/lib/libvirt/qemu/nvram/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/var/lib/libvirt/qemu/nvram/OVMF_VARS.fd
         --graphics spice,listen=127.0.0.1
         --noautoconsole
       loop: "{{ macos_test_vms }}"
