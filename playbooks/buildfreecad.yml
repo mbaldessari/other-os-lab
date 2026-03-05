@@ -23,6 +23,12 @@
       args:
         chdir: "{{ destfolder }}"
 
+    - name: Install FreeCAD into pixi environment
+      ansible.windows.win_shell: |
+        cmd /c "call ""C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat"" -arch=amd64 -vcvars_ver=14.44 && cd C:\Users\Admin\FreeCAD && C:\Users\Admin\.pixi\bin\pixi.exe run install"
+      args:
+        chdir: "{{ destfolder }}"
+
     - name: Configure ThumbnailProvider build
       ansible.windows.win_shell: |
         cmd /c "call ""C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat"" -arch=amd64 -vcvars_ver=14.44 && cd C:\Users\Admin\FreeCAD && C:\Users\Admin\.pixi\bin\pixi.exe run cmake -G Ninja -B build/thumbnailer -S src/Tools/ThumbnailProvider -DCMAKE_PREFIX_PATH=%CONDA_PREFIX%/Library -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_CXX_STANDARD=17"

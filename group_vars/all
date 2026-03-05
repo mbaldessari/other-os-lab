@@ -20,6 +20,7 @@ test_vms:
 
 freecad_git_path: "{{ '~/Devel/FreeCAD/' | expanduser }}"
 # Test VMs list for macOS
+macos_version: ventura
 macos_test_vms:
   - macos_ventura
 vms:
@@ -61,7 +62,7 @@ vms:
     image_file: Windows 11 Pro
   macos_ventura:
     iso: "macOS-Ventura-installer.dmg"
-    variant: macos13
+    variant: macosx10.7
     disk_pool: default
     mac: "52:54:66:66:66:12"
     ip: 192.168.66.182

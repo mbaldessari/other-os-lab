@@ -7,7 +7,7 @@
     - name: Download macOS installer
       ansible.builtin.shell: |
         cd {{ osx_kvm.repo_dir }}
-        ./fetch-macOS-v2.py --version ventura
+        ./fetch-macOS-v2.py --shortname "{{ macos_version }}"
       args:
         creates: "{{ osx_kvm.repo_dir }}/BaseSystem.dmg"
 
@@ -31,7 +31,7 @@
         --name {{ item }}
         --machine q35
         --cpu host,kvm=off,hv_vendor_id=null,hv_time,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff
-        --vcpus {{ vms[item].cpus }}
+        --vcpus {{ vms[item].cpus }},sockets=1,cores={{ vms[item].cpus }},threads=1
         --ram {{ vms[item].ram }}
         --virt-type kvm
         --os-variant {{ vms[item].variant }}
