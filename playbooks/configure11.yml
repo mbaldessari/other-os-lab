@@ -43,27 +43,14 @@
         - vs
 
     # https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=visualstudio
-    - name: Download VS Build Tools layout (offline cache)
+    - name: Install VS Build Tools 2026 with C++ workload
       ansible.windows.win_shell: >
         Start-Process -FilePath C:\Users\Admin\Downloads\vs_buildtools.exe
-        -ArgumentList "--layout C:\vslayout
-        --config C:\Users\Admin\.vsconfig
-        --lang en-US --quiet --wait"
-        -Wait
-      args:
-        creates: "C:\\vslayout\\vs_buildtools.exe"
-      tags:
-        - vs
-
-    - name: Install VS Build Tools 2026 from layout (offline)
-      ansible.windows.win_shell: >
-        Start-Process -FilePath C:\vslayout\vs_buildtools.exe
-        -ArgumentList "--noWeb
-        --config C:\Users\Admin\.vsconfig
+        -ArgumentList "--config C:\Users\Admin\.vsconfig
         --quiet --norestart --wait"
-        -Wait
+        -Wait -NoNewWindow
       args:
-        creates: "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC"
+        creates: "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat"
       tags:
         - vs
 
