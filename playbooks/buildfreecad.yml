@@ -1,6 +1,6 @@
 ---
 - name: Build FreeCAD
-  hosts: win11
+  hosts: "{{ test_vms }}"
   gather_facts: false
   tasks:
     - name: Install pixi environment for FreeCAD
