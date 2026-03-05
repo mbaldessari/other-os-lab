@@ -1,0 +1,6 @@
+ansible_user: admin
+ansible_remote_tmp: 'C:\Users\admin\AppData\Local\Temp'
+ansible_shell_type: powershell
+ansible_shell_executable: powershell.exe
+ansible_become: false
+

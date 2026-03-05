@@ -1,11 +1,17 @@
 [kvm]
-kuemper.int.rhx ansible_user=root
+kuemper.int.rhx
+
+[kvmlocal]
+localhost
+
+[win11bis]
+win11bis.int.rhx
 
 [win10]
-win10.ocplab.ocp ansible_user=admin ansible_remote_tmp='C:\Users\admin\AppData\Local\Temp' ansible_shell_type=powershell ansible_shell_executable=powershell.exe ansible_become=false
+win10.ocplab.ocp
 
 [win11]
-win11.ocplab.ocp ansible_user=admin ansible_remote_tmp='C:\Users\admin\AppData\Local\Temp' ansible_shell_type=powershell ansible_shell_executable=powershell.exe ansible_become=false
+win11.ocplab.ocp
 
 [macos]
-macos.ocplab.ocp ansible_user=admin ansible_remote_tmp='/tmp' ansible_become=false
+macos.ocplab.ocp
