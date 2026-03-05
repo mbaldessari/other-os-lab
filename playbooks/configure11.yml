@@ -3,7 +3,9 @@
   hosts: "{{ test_vms }}"
   become: yes
   become_method: runas
-  gather_facts: false
+  gather_facts: true
+  vars:
+    destfolder: "{{ ansible_env.USERPROFILE }}\\FreeCAD"
   tasks:
     - name: Install Git using Chocolatey
       chocolatey.chocolatey.win_chocolatey:
@@ -15,18 +17,6 @@
         $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
         git config --global core.safecrlf false
         git config --global core.autocrlf true
-
-    # - name: Install neovim using Chocolatey
-    #   chocolatey.chocolatey.win_chocolatey:
-    #     name: neovim
-    #     state: present
-
-    # - name: Add a custom directory to the User PATH
-    #   ansible.windows.win_path:
-    #     elements:
-    #       - "C:\\tools\\neovim\\nvim-win64\\bin"
-    #     scope: user
-    #     state: present
 
     - name: Download Visual Studio Build Tools 2026 bootstrapper
       ansible.windows.win_get_url:
@@ -66,9 +56,16 @@
       args:
         creates: "C:\\Users\\Admin\\.pixi\\bin\\pixi.exe"
 
+    - name: Create dest freecad folder
+      ansible.windows.win_file:
+        path: "{{ destfolder }}"
+        state: directory
+      tags:
+        - scp
+
     - name: Copy my FreeCad git tree via local SCP
-      delegate_to: localhost
-      ansible.builtin.shell: |
-        scp -rp "{{ freecad_git_path }}" win11:
+      ansible.windows.win_copy:
+        src: "{{ freecad_git_path }}"
+        dest: "{{ destfolder }}"
       tags:
         - scp
