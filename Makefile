@@ -1,6 +1,6 @@
 TAGS ?=
 LIMIT ?=
-VERBOSE ?=
+VERBOSE ?= 2
 
 ifdef TAGS
 	TAGS_STRING = --tags $(TAGS)

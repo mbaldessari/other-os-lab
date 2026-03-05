@@ -67,13 +67,15 @@
         seconds: 120
 
 - name: Reboot Windows VMs after deploy
-  hosts: win11
+  hosts: "{{ test_vms }}"
   gather_facts: false
   tasks:
+    - name: Debug hostvars
+      ansible.builtin.debug:
+        msg: "{{ hostvars[inventory_hostname] }}"
     - name: Reboot after the full install
       ansible.windows.win_reboot:
 
     - name: Wait a bit more
       ansible.builtin.pause:
         seconds: 120
-
