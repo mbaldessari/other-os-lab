@@ -1,6 +1,6 @@
 ---
 - name: Copy windows isos to hypervisor
-  hosts: kvm
+  hosts: "{{ hypervisor }}"
   gather_facts: false
   tasks:
     - name: Install needed utils

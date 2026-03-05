@@ -1,6 +1,6 @@
 ---
 - name: Destroy VMs
-  hosts: kvm
+  hosts: "{{ hypervisor }}"
   gather_facts: false
   tasks:
     - name: Check if vms already exist
