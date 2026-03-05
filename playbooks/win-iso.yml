@@ -15,17 +15,17 @@
         state: present
 
     - name: Copy windows isos to kvm node
-      ansible.posix.synchronize:
+      ansible.builtin.copy:
         src: "{{ download_folder }}/{{ vms[item].iso }}"
         dest: "{{ kvm_image_folder }}/{{ vms[item].iso }}"
-        mode: push
+        mode: '0644'
       loop: "{{ test_vms }}"
 
     - name: Copy virtio-iso to kvm node
-      ansible.posix.synchronize:
+      ansible.builtin.copy:
         src: "{{ download_folder }}/{{ virtio_iso }}"
         dest: "{{ kvm_image_folder }}/{{ virtio_iso }}"
-        mode: push
+        mode: '0644'
 
     - name: Copy unattended.xml to kvm node
       ansible.builtin.template:

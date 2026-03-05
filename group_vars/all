@@ -47,6 +47,18 @@ vms:
     cache: unsafe
     virtio_dir: w11
     image_file: Windows 11 Pro
+  win11bis:
+    iso: Win11_25H2_EnglishInternational_x64.iso
+    variant: win11
+    disk_pool: default
+    mac: "52:54:66:66:66:13"
+    ip: 172.16.0.10
+    cpus: 12
+    ram: 20960
+    disk: 150
+    cache: unsafe
+    virtio_dir: w11
+    image_file: Windows 11 Pro
   macos_ventura:
     iso: "macOS-Ventura-installer.dmg"
     variant: macos13
