@@ -19,10 +19,6 @@ test_vms:
   # - win11bis
 
 freecad_git_path: "{{ '~/Devel/FreeCAD/' | expanduser }}"
-# Test VMs list for macOS
-macos_version: ventura
-macos_test_vms:
-  - macos_ventura
 vms:
   win10:
     iso: Win10_22H2_EnglishInternational_x64v1.iso
@@ -60,30 +56,3 @@ vms:
     cache: unsafe
     virtio_dir: w11
     image_file: Windows 11 Pro
-  macos_ventura:
-    iso: "macOS-Ventura-installer.dmg"
-    variant: macosx10.7
-    disk_pool: default
-    mac: "52:54:66:66:66:12"
-    ip: 192.168.66.182
-    cpus: 4
-    ram: 8192
-    disk: 100
-    cache: unsafe
-    image_file: "macOS-Ventura"
-
-# OSX-KVM specific variables
-osx_kvm:
-  repo_url: "https://github.com/kholia/OSX-KVM.git"
-  repo_dir: "/opt/OSX-KVM"
-  packages:
-    - qemu-system-x86
-    - libvirt-daemon
-    - bridge-utils
-    - virt-manager
-    - libguestfs-tools
-    - p7zip
-    - dmg2img
-    - git
-    - python3-requests
-    - edk2-ovmf

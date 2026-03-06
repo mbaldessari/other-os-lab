@@ -20,8 +20,8 @@
         --cdrom {{ kvm_image_folder }}/unattended-{{ vms[item].iso }}
         --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
         --check disk_size=off
-        --graphics spice,listen=127.0.0.1{{ ',gl.enable=yes' if hypervisor == 'kvmlocal' else '' }}
-        --video virtio{{ ',accel3d=yes' if hypervisor == 'kvmlocal' else '' }}
+        --graphics spice,listen=127.0.0.1
+        --video virtio
         --noautoconsole
       with_items: "{{ san_nodes }}"
       retries: 0
@@ -67,12 +67,10 @@
       ansible.builtin.pause:
         seconds: 120
 
-    - name: Attach virtio ISO as CDROM
+    - name: Swap install ISO for virtio ISO in existing CDROM
       ansible.builtin.command: >-
-        virsh attach-disk {{ item }}
+        virsh change-media {{ item }} sda
         {{ kvm_image_folder }}/{{ virtio_iso }}
-        sdb
-        --type cdrom --mode readonly
       loop: "{{ test_vms }}"
 
 - name: Reboot Windows VMs after deploy
