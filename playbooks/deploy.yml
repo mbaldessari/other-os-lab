@@ -20,8 +20,8 @@
         --cdrom {{ kvm_image_folder }}/unattended-{{ vms[item].iso }}
         --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
         --check disk_size=off
-        --graphics spice,listen=127.0.0.1
-        --video virtio
+        --graphics spice,listen=127.0.0.1{{ ',gl.enable=yes' if hypervisor == 'kvmlocal' else '' }}
+        --video virtio{{ ',accel3d=yes' if hypervisor == 'kvmlocal' else '' }}
         --noautoconsole
       with_items: "{{ san_nodes }}"
       retries: 0
