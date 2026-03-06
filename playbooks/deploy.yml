@@ -16,7 +16,7 @@
         --cpu host-passthrough
         --vcpus {{ vms[item].cpus }},sockets=1,cores={{ vms[item].cpus }},threads=1
         --ram {{ vms[item].ram }}
-        --disk pool={{ vms[item].disk_pool }},size={{ vms[item].disk }},format=raw,bus=virtio,cache={{ vms[item].cache }},io=threads
+        --disk pool={{ vms[item].disk_pool }},size={{ vms[item].disk }},format=qcow2,bus=virtio,cache={{ vms[item].cache }},io=threads
         --cdrom {{ kvm_image_folder }}/unattended-{{ vms[item].iso }}
         --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
         --check disk_size=off
@@ -41,7 +41,7 @@
 
     - name: Inject the virtio drivers on the running disk via virt-customize
       ansible.builtin.command: |
-        virt-customize -a "{{ kvm_image_folder }}/{{ item }}.img" --inject-virtio-win "{{ kvm_image_folder }}/{{ virtio_iso }}"
+        virt-customize -a "{{ kvm_image_folder }}/{{ item }}.qcow2" --inject-virtio-win "{{ kvm_image_folder }}/{{ virtio_iso }}"
       loop: "{{ test_vms }}"
 
     - name: Start vm

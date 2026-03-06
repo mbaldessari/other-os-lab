@@ -69,3 +69,14 @@
         dest: "{{ destfolder }}"
       tags:
         - scp
+
+- name: Take snapshot after configuration
+  hosts: "{{ hypervisor }}"
+  gather_facts: false
+  tasks:
+    - name: Snapshot VM after configure
+      ansible.builtin.command: >-
+        virsh snapshot-create-as {{ item }}
+        --name configured
+        --description "After configure11 playbook"
+      loop: "{{ test_vms }}"
