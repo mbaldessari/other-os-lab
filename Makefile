@@ -66,6 +66,11 @@ buildfreecad-local: ## build freecad
 destroy-local: ## destroy windows vms
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/destroy.yml -e hypervisor=kvmlocal -e '{"test_vms": ["win11bis"]}'
 
+##@ macOS Tasks (macmini)
+.PHONY: buildfreecad-macos
+buildfreecad-macos: ## build freecad on macOS
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/buildfreecad-macos.yml
+
 ##@ CI / Linter tasks
 .PHONY: lint
 lint: ## Run ansible-lint on the codebase

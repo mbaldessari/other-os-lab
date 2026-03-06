@@ -1,0 +1,39 @@
+---
+- name: Build FreeCAD on macOS
+  hosts: macmini
+  gather_facts: true
+  vars:
+    destfolder: "{{ ansible_env.HOME }}/Devel/FreeCAD"
+  tasks:
+    - name: Sync FreeCAD source to macmini
+      ansible.posix.synchronize:
+        src: "{{ freecad_git_path }}"
+        dest: "{{ destfolder }}"
+        delete: true
+        rsync_opts:
+          - "--exclude=.pixi"
+          - "--exclude=build"
+
+    - name: Install pixi environment for FreeCAD
+      ansible.builtin.shell: |
+        ~/.pixi/bin/pixi install
+      args:
+        chdir: "{{ destfolder }}"
+
+    - name: Configure FreeCAD build
+      ansible.builtin.shell: |
+        ~/.pixi/bin/pixi run configure
+      args:
+        chdir: "{{ destfolder }}"
+
+    - name: Build FreeCAD
+      ansible.builtin.shell: |
+        ~/.pixi/bin/pixi run build
+      args:
+        chdir: "{{ destfolder }}"
+
+    - name: Install FreeCAD into pixi environment
+      ansible.builtin.shell: |
+        ~/.pixi/bin/pixi run install
+      args:
+        chdir: "{{ destfolder }}"
