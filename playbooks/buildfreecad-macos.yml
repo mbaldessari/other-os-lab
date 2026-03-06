@@ -14,6 +14,12 @@
           - "--exclude=.pixi"
           - "--exclude=build"
 
+    - name: Install pixi
+      ansible.builtin.shell: |
+        curl -fsSL https://pixi.sh/install.sh | bash
+      args:
+        creates: "{{ ansible_env.HOME }}/.pixi/bin/pixi"
+
     - name: Install pixi environment for FreeCAD
       ansible.builtin.shell: |
         ~/.pixi/bin/pixi install
