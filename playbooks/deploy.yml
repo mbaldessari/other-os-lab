@@ -21,6 +21,7 @@
         --boot loader=/usr/share/OVMF/OVMF_CODE.fd,loader_ro=yes,loader_type=pflash,nvram_template=/usr/share/OVMF/OVMF_VARS.fd
         --check disk_size=off
         --graphics spice,listen=127.0.0.1
+        --video virtio
         --noautoconsole
       with_items: "{{ san_nodes }}"
       retries: 0
