@@ -66,6 +66,14 @@
       ansible.builtin.pause:
         seconds: 120
 
+    - name: Attach virtio ISO as CDROM
+      ansible.builtin.command: >-
+        virsh attach-disk {{ item }}
+        {{ kvm_image_folder }}/{{ virtio_iso }}
+        sdb
+        --type cdrom --mode readonly
+      loop: "{{ test_vms }}"
+
 - name: Reboot Windows VMs after deploy
   hosts: "{{ test_vms }}"
   gather_facts: false
@@ -79,3 +87,21 @@
     - name: Wait a bit more
       ansible.builtin.pause:
         seconds: 120
+
+    - name: Find virtio-win guest tools MSI
+      ansible.windows.win_shell: |
+        $msi = Get-Volume | Where-Object { $_.DriveType -eq 'CD-ROM' } |
+          ForEach-Object { "$($_.DriveLetter):\virtio-win-gt-x64.msi" } |
+          Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $msi) { throw "virtio-win-gt-x64.msi not found on any CD-ROM drive" }
+        $msi
+      register: virtio_msi
+
+    - name: Install virtio-win guest tools
+      ansible.windows.win_package:
+        path: "{{ virtio_msi.stdout | trim }}"
+        state: present
+        arguments: /qn /norestart
+
+    - name: Reboot after guest tools install
+      ansible.windows.win_reboot:
