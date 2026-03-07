@@ -44,10 +44,45 @@
       tags:
         - vs
 
-    - name: Reboot after VS install
-      ansible.windows.win_reboot:
+    - name: Shutdown after VS install
+      ansible.windows.win_shell: Stop-Computer -Force
       tags:
         - vs
+
+- name: Take snapshot while VM is off
+  hosts: "{{ hypervisor }}"
+  gather_facts: false
+  tasks:
+    - name: Wait for VM to be shut off
+      ansible.builtin.command: virsh domstate {{ item }}
+      register: vm_state
+      until: vm_state.stdout.strip() == "shut off"
+      retries: 30
+      delay: 10
+      loop: "{{ test_vms }}"
+
+    - name: Snapshot VM after configure
+      ansible.builtin.command: >-
+        virsh snapshot-create-as {{ item }}
+        --name configured
+        --description "After configure11 playbook"
+      loop: "{{ test_vms }}"
+
+    - name: Start VM
+      ansible.builtin.command: virsh start {{ item }}
+      loop: "{{ test_vms }}"
+
+- name: Continue configuration
+  hosts: "{{ test_vms }}"
+  become: yes
+  become_method: runas
+  gather_facts: true
+  vars:
+    destfolder: "{{ ansible_env.USERPROFILE }}\\FreeCAD"
+  tasks:
+    - name: Wait for connection after snapshot
+      ansible.builtin.wait_for_connection:
+        timeout: 300
 
     - name: Install Pixi on Windows
       ansible.windows.win_shell: |
@@ -70,13 +105,3 @@
       tags:
         - scp
 
-- name: Take snapshot after configuration
-  hosts: "{{ hypervisor }}"
-  gather_facts: false
-  tasks:
-    - name: Snapshot VM after configure
-      ansible.builtin.command: >-
-        virsh snapshot-create-as {{ item }}
-        --name configured
-        --description "After configure11 playbook"
-      loop: "{{ test_vms }}"
