@@ -28,19 +28,19 @@
 
     - name: Configure FreeCAD build
       ansible.builtin.shell: |
-        ~/.pixi/bin/pixi run configure-release
+        ~/.pixi/bin/pixi run configure-debug
       args:
         chdir: "{{ destfolder }}"
 
     - name: Build FreeCAD
       ansible.builtin.shell: |
-        ~/.pixi/bin/pixi run build-release
+        ~/.pixi/bin/pixi run build-debug
       args:
         chdir: "{{ destfolder }}"
 
     - name: Install FreeCAD into pixi environment
       ansible.builtin.shell: |
-        ~/.pixi/bin/pixi run install-release
+        ~/.pixi/bin/pixi run install-debug
       args:
         chdir: "{{ destfolder }}"
 
