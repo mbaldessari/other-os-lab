@@ -41,6 +41,10 @@ configure11: ## configure windows 11 vm
 buildfreecad: ## build freecad
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/buildfreecad.yml -e hypervisor=kvm -e '{"test_vms": ["win11"]}'
 
+.PHONY: package
+package: ## package freecad into 7z archive
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/package.yml -e hypervisor=kvm -e '{"test_vms": ["win11"]}'
+
 .PHONY: destroy
 destroy: ## destroy windows vms
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/destroy.yml -e hypervisor=kvm -e '{"test_vms": ["win11"]}'
@@ -61,6 +65,10 @@ configure11-local: ## configure windows 11 vm
 .PHONY: buildfreecad-local
 buildfreecad-local: ## build freecad
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/buildfreecad.yml -e hypervisor=kvmlocal -e '{"test_vms": ["win11bis"]}'
+
+.PHONY: package-local
+package-local: ## package freecad into 7z archive
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/package.yml -e hypervisor=kvmlocal -e '{"test_vms": ["win11bis"]}'
 
 .PHONY: destroy-local
 destroy-local: ## destroy windows vms
