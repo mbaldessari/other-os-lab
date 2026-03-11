@@ -8,6 +8,8 @@
     - name: Run create_bundle.sh to create 7z package
       ansible.windows.win_shell: |
         $env:Path = "C:\Users\Admin\.pixi\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-        bash -c "cd package/rattler-build && pixi run -e package create_bundle"
+        $env:FREECAD_CONDA_ENV = "{{ destfolder }}\.pixi\envs\default"
+        Set-Location package\rattler-build
+        pixi run -e package create_bundle
       args:
         chdir: "{{ destfolder }}"
