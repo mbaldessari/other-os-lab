@@ -79,6 +79,10 @@ destroy-local: ## destroy windows vms
 buildfreecad-macos: ## build freecad on macOS
 	ansible-playbook $(ANSIBLE_ARGS) playbooks/buildfreecad-macos.yml
 
+.PHONY: package-macos
+package-macos: ## package freecad into DMG archive on macOS
+	ansible-playbook $(ANSIBLE_ARGS) playbooks/package-macos.yml
+
 ##@ CI / Linter tasks
 .PHONY: lint
 lint: ## Run ansible-lint on the codebase

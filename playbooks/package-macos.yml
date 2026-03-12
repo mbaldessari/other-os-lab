@@ -1,0 +1,36 @@
+---
+- name: Package FreeCAD for macOS
+  hosts: macmini
+  gather_facts: true
+  vars:
+    destfolder: "{{ ansible_env.HOME }}/Devel/FreeCAD"
+  tasks:
+    - name: Sync FreeCAD source to macmini
+      ansible.posix.synchronize:
+        src: "{{ freecad_git_path }}"
+        dest: "{{ destfolder }}"
+        delete: true
+        rsync_opts:
+          - "--exclude=.pixi"
+          - "--exclude=build"
+
+    - name: Install pixi package environment
+      ansible.builtin.shell: |
+        set -e -o pipefail
+        ~/.pixi/bin/pixi install
+      args:
+        chdir: "{{ destfolder }}/package/rattler-build"
+
+    - name: Clean previous bundle
+      ansible.builtin.file:
+        path: "{{ destfolder }}/package/rattler-build/osx/FreeCAD.app"
+        state: absent
+
+    - name: Run create_bundle.sh to create DMG package
+      ansible.builtin.shell: |
+        set -e -o pipefail
+        export FREECAD_CONDA_ENV="{{ destfolder }}/.pixi/envs/default"
+        export PATH="{{ ansible_env.HOME }}/.pixi/bin:{{ destfolder }}/.pixi/envs/default/bin:$PATH"
+        ~/.pixi/bin/pixi run -e package create_bundle 2>&1 | tee /tmp/package.log
+      args:
+        chdir: "{{ destfolder }}/package/rattler-build"
