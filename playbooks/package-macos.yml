@@ -17,7 +17,7 @@
     - name: Install pixi package environment
       ansible.builtin.shell: |
         set -e -o pipefail
-        ~/.pixi/bin/pixi install
+        ~/.pixi/bin/pixi install -e package
       args:
         chdir: "{{ destfolder }}/package/rattler-build"
 
@@ -30,7 +30,7 @@
       ansible.builtin.shell: |
         set -e -o pipefail
         export FREECAD_CONDA_ENV="{{ destfolder }}/.pixi/envs/default"
-        export PATH="{{ ansible_env.HOME }}/.pixi/bin:{{ destfolder }}/.pixi/envs/default/bin:$PATH"
+        export PATH="{{ ansible_env.HOME }}/.pixi/bin:$PATH:{{ destfolder }}/.pixi/envs/default/bin"
         ~/.pixi/bin/pixi run -e package create_bundle 2>&1 | tee /tmp/package.log
       args:
         chdir: "{{ destfolder }}/package/rattler-build"
